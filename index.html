@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>clydebooks — close the month</title>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- Non-blocking: render instantly on the system stack; upgrade to Inter when it arrives. -->
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+  :root{
+    --bg:#F7F8FA; --card:#FFFFFF; --border:#E7EAF0; --border-strong:#D6DBE6;
+    --text:#0E1526; --muted:#48536B; --faint:#7A849C;
+    --navy:#1E3A8A; --navy-hover:#172E6E; --navy-soft:#EEF2FB; --navy-border:#C9D5F2;
+    --green:#067647; --green-bg:#ECFDF3; --green-border:#ABEFC6;
+    --amber:#B54708; --amber-bg:#FFFAEB; --amber-border:#FEDF89;
+    --red:#B42318; --red-bg:#FEF3F2; --red-border:#FECDCA;
+    --shadow-sm:0 1px 2px rgba(16,24,40,.05);
+    --shadow-md:0 4px 16px -2px rgba(16,24,40,.08),0 2px 4px -2px rgba(16,24,40,.04);
+    --r:14px;
+    /* Strong custom easings (stock curves are too weak) */
+    --ease-out:cubic-bezier(0.23,1,0.32,1);
+    --ease-in-out:cubic-bezier(0.77,0,0.175,1);
+  }
+  *{box-sizing:border-box;margin:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg);color:var(--text);
+    font-family:Inter,-apple-system,"Segoe UI Variable","Segoe UI",system-ui,sans-serif;
+    font-size:15.5px;line-height:1.6;
+    font-feature-settings:"cv03" 1,"cv04" 1;
+    min-height:100vh;display:flex;flex-direction:column;
+  }
+  .money{font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+  button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+  :focus-visible{outline:2px solid var(--navy);outline-offset:2px;border-radius:8px}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+  /* ---------- header ---------- */
+  header{
+    position:sticky;top:0;z-index:30;background:rgba(255,255,255,.86);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--border);
+  }
+  .h-in{max-width:780px;margin:0 auto;padding:14px 24px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;row-gap:8px}
+  .wordmark{display:flex;align-items:center;gap:9px;font-weight:600;font-size:16px;letter-spacing:-.015em}
+  .wordmark svg{display:block}
+  .chip{
+    font-size:12.5px;font-weight:500;color:var(--muted);
+    border:1px solid var(--border);border-radius:999px;padding:3px 11px;background:var(--card);
+    white-space:nowrap;
+  }
+  .badge{
+    font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;
+    border-radius:999px;padding:3.5px 10px;white-space:nowrap;
+  }
+  .badge.demo{color:var(--muted);background:#F1F3F7;border:1px solid var(--border)}
+  .badge.live{color:var(--green);background:var(--green-bg);border:1px solid var(--green-border)}
+  .spacer{flex:1}
+  .who{display:flex;align-items:center;gap:7px}
+  .who label{font-size:12.5px;color:var(--faint)}
+  .who input{
+    font:inherit;font-size:13.5px;width:104px;padding:5.5px 10px;color:var(--text);
+    border:1px solid var(--border);border-radius:9px;background:var(--card);transition:border-color .15s;
+  }
+  .who input:focus{outline:none;border-color:var(--navy)}
+
+  /* ---------- layout ---------- */
+  main{flex:1;width:100%;max-width:780px;margin:0 auto;padding:36px 24px 72px;display:flex;flex-direction:column;gap:26px}
+  section{animation:rise .35s var(--ease-out) both}
+  @keyframes rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+  /* Stagger: cards cascade in (40ms steps; decorative — never blocks input) */
+  .stats .stat,.q{animation:rise .32s var(--ease-out) both}
+  .stats .stat:nth-child(2){animation-delay:40ms}
+  .stats .stat:nth-child(3){animation-delay:80ms}
+  .stats .stat:nth-child(4){animation-delay:120ms}
+  .q:nth-child(2){animation-delay:45ms}
+  .q:nth-child(3){animation-delay:90ms}
+  .q:nth-child(4){animation-delay:135ms}
+  /* Press feedback: every pressable element confirms the press (160ms, strong ease-out) */
+  .cta,.opt,.ghost,.more{transition-property:transform,background,border-color,color,box-shadow;transition-duration:160ms;transition-timing-function:var(--ease-out)}
+  .cta:active,.opt:active,.ghost:active,.more:active{transform:scale(.97)}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow-sm)}
+
+  /* ---------- hero (ready) ---------- */
+  .hero{text-align:center;padding:64px 12px 24px}
+  .eyebrow{font-size:13px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+  .hero h1{font-size:clamp(30px,5.4vw,42px);font-weight:700;letter-spacing:-.03em;line-height:1.12;margin:14px 0 12px}
+  .hero p{color:var(--muted);max-width:46ch;margin:0 auto}
+  .cta{
+    display:inline-flex;align-items:center;gap:9px;margin-top:30px;
+    background:var(--navy);color:#fff;font-weight:600;font-size:16px;
+    padding:14px 26px;border-radius:12px;min-height:48px;
+    box-shadow:0 1px 2px rgba(16,24,40,.1),0 8px 22px -6px rgba(30,58,138,.45);
+  }
+  @media (hover:hover) and (pointer:fine){
+    .cta:hover{background:var(--navy-hover);transform:translateY(-1px)}
+    .opt:hover{border-color:var(--navy);background:var(--navy-soft)}
+    .opt.suggest:hover{background:var(--navy-hover)}
+    .ghost:hover{border-color:var(--navy);background:var(--navy-soft)}
+  }
+  .cta[disabled]{opacity:.65;cursor:default;transform:none}
+  .benefits{display:flex;justify-content:center;gap:26px;margin-top:40px;flex-wrap:wrap}
+  .benefit{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--muted)}
+  .benefit svg{color:var(--navy);flex:none}
+
+  /* ---------- upload your own month ---------- */
+  .upload{margin-top:34px;text-align:left;padding:20px}
+  .upload h3{font-size:14.5px;font-weight:600;letter-spacing:-.01em;display:flex;align-items:center;gap:8px}
+  .upload h3 svg{color:var(--navy)}
+  .upload .sub{font-size:12.5px;color:var(--faint);margin:3px 0 14px}
+  .u-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:600px){.u-grid{grid-template-columns:1fr}}
+  .u-col{border:1px solid var(--border);border-radius:11px;padding:13px 14px;background:var(--bg)}
+  .u-col legend,.u-col .leg{font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);margin-bottom:9px;display:block}
+  .u-field{margin-bottom:9px}
+  .u-field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:3px}
+  .u-field input{width:100%;font:inherit;font-size:13.5px;padding:7.5px 10px;border:1px solid var(--border-strong);border-radius:9px;background:var(--card);color:var(--text)}
+  .u-field input:focus{outline:none;border-color:var(--navy)}
+  .u-field input[type=file]{padding:6px;font-size:12.5px}
+  .u-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .u-actions{display:flex;align-items:center;gap:10px;margin-top:14px}
+  .u-actions .cta{margin:0;font-size:14px;padding:10.5px 18px;min-height:44px}
+  .u-hint{font-size:12px;color:var(--faint)}
+
+  /* ---------- stats ---------- */
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+  @media (max-width:640px){.stats{grid-template-columns:repeat(2,1fr)}}
+  .stat{padding:15px 16px 13px}
+  .stat .n{font-size:24px;font-weight:700;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.2}
+  .stat .l{font-size:12.5px;color:var(--faint);margin-top:2px;display:flex;align-items:center;gap:5px}
+  .stat .l svg{flex:none}
+  .stat.good .n{color:var(--green)}
+
+  /* ---------- sections ---------- */
+  .sec-h{display:flex;align-items:baseline;gap:10px;margin-bottom:12px}
+  .sec-h h2{font-size:16.5px;font-weight:600;letter-spacing:-.015em}
+  .count{font-size:12px;font-weight:600;color:var(--navy);background:var(--navy-soft);border:1px solid var(--navy-border);border-radius:999px;padding:1.5px 9px}
+  .sec-h .hint{font-size:13px;color:var(--faint)}
+
+  /* ---------- review queue ---------- */
+  .q{overflow:hidden;transition:opacity .18s var(--ease-out),transform .18s var(--ease-out)}
+  .q.leaving{opacity:0;transform:translateY(-5px) scale(.99)}
+  .q + .q{margin-top:10px}
+  .q-in{padding:17px 18px 15px}
+  .q-top{display:flex;align-items:flex-start;gap:14px}
+  .q-desc{font-weight:600;font-size:15px;letter-spacing:-.01em}
+  .q-meta{font-size:13px;color:var(--faint);margin-top:2px}
+  .q-why{font-size:13px;color:var(--muted);margin-top:7px;display:flex;gap:6px;align-items:flex-start}
+  .q-why svg{flex:none;margin-top:2.5px;color:var(--faint)}
+  .q-amt{margin-left:auto;font-weight:600;font-size:15.5px;white-space:nowrap}
+  .q-amt.in{color:var(--green)}
+  .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .opt{
+    display:inline-flex;align-items:center;gap:7px;min-height:42px;
+    padding:8px 14px;border-radius:10px;font-size:13.5px;font-weight:500;
+    border:1px solid var(--border-strong);color:var(--text);background:var(--card);
+  }
+  .opt.suggest{background:var(--navy);border-color:var(--navy);color:#fff;font-weight:600;box-shadow:0 1px 2px rgba(16,24,40,.12)}
+  .opt .tag{font-size:10.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;opacity:.75}
+  .opt[disabled]{opacity:.55;cursor:default}
+  .more{
+    min-height:40px;font-size:13.5px;color:var(--muted);padding:8px 12px;
+    border:1px dashed var(--border-strong);border-radius:10px;background:transparent;cursor:pointer;
+  }
+  .spin{width:14px;height:14px;border-radius:50%;border:2px solid currentColor;border-top-color:transparent;animation:rot .6s linear infinite}
+  @keyframes rot{to{transform:rotate(1turn)}}
+  .empty{
+    display:flex;align-items:center;gap:10px;padding:16px 18px;
+    color:var(--green);background:var(--green-bg);border:1px solid var(--green-border);
+    border-radius:var(--r);font-weight:500;font-size:14px;
+  }
+
+  /* ---------- reconciliation ---------- */
+  .rec-row{display:flex;align-items:center;gap:13px;padding:15px 18px}
+  .rec-row + .rec-row{border-top:1px solid var(--border)}
+  .rec-ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:var(--navy-soft);color:var(--navy);flex:none}
+  .rec-name{font-weight:600;font-size:14.5px}
+  .rec-sub{font-size:12.5px;color:var(--faint)}
+  .pill{display:inline-flex;align-items:center;gap:6px;margin-left:auto;font-size:12.5px;font-weight:600;border-radius:999px;padding:5px 12px;white-space:nowrap}
+  .pill.ok{color:var(--green);background:var(--green-bg);border:1px solid var(--green-border)}
+  .pill.wait{color:var(--amber);background:var(--amber-bg);border:1px solid var(--amber-border)}
+
+  /* ---------- P&L ---------- */
+  .pnl{padding:6px 18px 14px}
+  .pnl table{width:100%;border-collapse:collapse;font-size:14px}
+  .pnl td{padding:9px 0;border-bottom:1px solid var(--border)}
+  .pnl tr:last-child td{border-bottom:none}
+  .pnl .grp td{color:var(--faint);font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding-top:14px;border-bottom:none;padding-bottom:2px}
+  .pnl .amt{text-align:right;font-variant-numeric:tabular-nums}
+  .pnl .net td{font-weight:700;font-size:15px;padding-top:12px}
+  .pnl .net .amt.pos{color:var(--green)} .pnl .net .amt.neg{color:var(--text)}
+
+  /* ---------- finalize / done / blocked ---------- */
+  .fin{display:flex;align-items:center;gap:15px;padding:19px 20px;flex-wrap:wrap}
+  .fin-ic{width:40px;height:40px;border-radius:11px;background:var(--navy-soft);color:var(--navy);display:flex;align-items:center;justify-content:center;flex:none}
+  .fin-t{font-weight:600;font-size:15px;letter-spacing:-.01em}
+  .fin-s{font-size:13px;color:var(--muted)}
+  .fin .cta{margin:0 0 0 auto;font-size:14.5px;padding:11px 20px;min-height:44px}
+  .why-not{font-size:12.5px;font-weight:600;color:var(--amber);background:var(--amber-bg);border:1px solid var(--amber-border);border-radius:999px;padding:5px 12px;margin-left:auto}
+  .done{text-align:center;padding:52px 20px 46px}
+  .done-ic{
+    width:60px;height:60px;margin:0 auto 18px;border-radius:50%;
+    background:var(--green-bg);border:1px solid var(--green-border);color:var(--green);
+    display:flex;align-items:center;justify-content:center;
+    animation:pop .45s cubic-bezier(.2,1.4,.4,1) both;
+  }
+  @keyframes pop{from{transform:scale(.85);opacity:0}to{transform:scale(1);opacity:1}}
+  .done h2{font-size:25px;font-weight:700;letter-spacing:-.025em}
+  .done p{color:var(--muted);margin-top:7px;max-width:46ch;margin-inline:auto}
+  .ghost{
+    display:inline-flex;align-items:center;gap:8px;margin-top:24px;min-height:44px;
+    border:1px solid var(--border-strong);border-radius:11px;padding:10px 18px;
+    font-weight:600;font-size:14px;color:var(--text);background:var(--card);
+  }
+  .blocked{border-color:var(--red-border);background:var(--red-bg)}
+  .blocked .fin-ic{background:#fff;color:var(--red)}
+  .blocked .fin-t{color:var(--red)}
+
+  footer{border-top:1px solid var(--border);padding:18px 24px;text-align:center;font-size:12.5px;color:var(--faint)}
+
+  /* ---------- toast ---------- */
+  #toast{
+    position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(8px);z-index:50;
+    background:var(--card);border:1px solid var(--red-border);color:var(--red);
+    border-radius:11px;box-shadow:var(--shadow-md);padding:11px 17px;font-size:13.5px;font-weight:500;
+    opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:min(92vw,480px);
+  }
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* ---------- mobile ---------- */
+  @media (max-width:600px){
+    .h-in{padding:11px 16px;gap:8px}
+    .who{margin-left:auto}
+    .who label{display:none}
+    .who input{width:96px}
+    main{padding:26px 16px 56px;gap:20px}
+    .hero{padding-top:40px}
+    .benefits{flex-direction:column;align-items:center;gap:12px;margin-top:30px}
+    .opt{min-height:44px}
+    .q-top{flex-direction:column;gap:6px}
+    .q-amt{margin-left:0}
+    .fin{gap:12px}
+    .fin .cta,.why-not{margin-left:0;width:100%;justify-content:center;text-align:center}
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="h-in">
+    <span class="wordmark">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect width="24" height="24" rx="6.5" fill="#1E3A8A"/>
+        <path d="M6.5 8.2h7M6.5 12h4.4" stroke="#A9BDF0" stroke-width="1.7" stroke-linecap="round"/>
+        <path d="m12.6 15.4 2.2 2.2 3.4-4.1" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      clydebooks
+    </span>
+    <span class="chip" id="period-chip"></span>
+    <span class="badge" id="mode-badge"></span>
+    <span class="spacer"></span>
+    <span class="who">
+      <label for="approver">Signing as</label>
+      <input id="approver" placeholder="Your name" autocomplete="name" aria-label="Approver name">
+    </span>
+  </div>
+</header>
+
+<main id="app" aria-live="polite"></main>
+
+<footer>The agent proposes, deterministic code verifies, a named human approves. Software never certifies the books.</footer>
+<div id="toast" role="alert"></div>
+
+<script>
+"use strict";
+let S = {"mode": "demo", "period": "2026-01", "period_label": "January 2026", "phase": "ready", "stats": null, "questions": [], "reconciliation": [], "reconciled": false, "pnl": null, "can_finalize": false, "finalize_reason": "", "locked": false, "static_demo": true};
+
+const $ = (s, el=document) => el.querySelector(s);
+const esc = t => String(t).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const I = {
+  shield:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z"/><path d="m9.3 12 2 2 3.6-4"/></svg>',
+  swap:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4l4 4-4 4M20 8H8M8 20l-4-4 4-4M4 16h12"/></svg>',
+  lock:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2.2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>',
+  check:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  bigcheck:'<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+  bank:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-6 9 6M5 10v8m4.7-8v8m4.6-8v8M19 10v8M3 20h18"/></svg>',
+  cardI:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5.5" width="18" height="13" rx="2.5"/><path d="M3 10h18M7 14.5h4"/></svg>',
+  help:'<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.6 9.3a2.6 2.6 0 0 1 4.9 1.1c0 1.7-2.4 2.2-2.4 3.6"/><circle cx="12" cy="17.4" r=".4" fill="currentColor"/></svg>',
+  spark:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4.5 13.8 9l4.7 1.8-4.7 1.8L12 17l-1.8-4.4L5.5 10.8 10.2 9 12 4.5Z"/><path d="M19 15.5l.9 2.1 2.1.9-2.1.9-.9 2.1-.9-2.1-2.1-.9 2.1-.9.9-2.1Z"/></svg>',
+  qb:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 0 1 8-8m8 8a8 8 0 0 1-8 8"/><path d="M12 8v8m-3-5.5h6a2 2 0 1 1 0 4h-1"/></svg>',
+  arrow:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-7 7 7-7 7"/></svg>',
+};
+
+const approverEl = $("#approver");
+approverEl.value = localStorage.getItem("clydebooks.approver") || "";
+approverEl.addEventListener("input", () => localStorage.setItem("clydebooks.approver", approverEl.value));
+const approver = () => approverEl.value.trim();
+
+let toastT;
+function toast(msg){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 4200);
+}
+
+async function api(path, body){
+  if(window.__DEMO_API__) return window.__DEMO_API__(path, body);  // static end-to-end demo build
+  const r = await fetch(path, {method:"POST", headers:{"Content-Type":"application/json"}, body: body?JSON.stringify(body):"{}"});
+  const data = await r.json().catch(() => ({}));
+  if(!r.ok) throw new Error(data.detail || "Something went wrong.");
+  return data;
+}
+
+function header(){
+  $("#period-chip").textContent = S.period_label;
+  const b = $("#mode-badge");
+  b.textContent = S.mode === "live" ? "Live · QuickBooks sandbox" : "Demo";
+  b.className = "badge " + (S.mode === "live" ? "live" : "demo");
+}
+
+const statCard = (n,l,icon,good) => `<div class="card stat${good?" good":""}"><div class="n money">${n}</div><div class="l">${icon||""}${l}</div></div>`;
+
+function viewReady(){
+  return `<section class="hero">
+    <div class="eyebrow">Bank + card statements · ${esc(S.period_label)}</div>
+    <h1>Close ${esc(S.period_label.split(" ")[0])} in minutes.</h1>
+    <p>clydebooks sorts every transaction, catches the credit-card payment as a transfer, and writes the finished entries into QuickBooks. You only answer what it genuinely can't place.</p>
+    <button class="cta" id="run">Close the month ${I.arrow}</button>
+    <div class="benefits">
+      <span class="benefit">${I.shield} Never double-counts the card payment</span>
+      <span class="benefit">${I.spark} Auto-books only the provable</span>
+      <span class="benefit">${I.lock} You sign off — always</span>
+    </div>
+    ${S.static_demo ? "" : `
+    <div class="card upload">
+      <h3>${I.qb} Or drop your own statements</h3>
+      <div class="sub">Two CSVs + the four balances printed on them. The math must tie to the penny — that's the point.</div>
+      <form id="upload-form">
+        <div class="u-grid">
+          <div class="u-col"><span class="leg">Bank statement</span>
+            <div class="u-field"><label for="u-bank">CSV file (Date, Description, Amount)</label>
+              <input id="u-bank" name="bank" type="file" accept=".csv,text/csv" required></div>
+            <div class="u-2">
+              <div class="u-field"><label for="u-bo">Opening balance</label>
+                <input id="u-bo" name="bank_opening" inputmode="decimal" placeholder="1273.00" required></div>
+              <div class="u-field"><label for="u-bc">Closing balance</label>
+                <input id="u-bc" name="bank_closing" inputmode="decimal" placeholder="3838.20" required></div>
+            </div>
+          </div>
+          <div class="u-col"><span class="leg">Credit-card statement</span>
+            <div class="u-field"><label for="u-card">CSV file (charges positive)</label>
+              <input id="u-card" name="card" type="file" accept=".csv,text/csv" required></div>
+            <div class="u-2">
+              <div class="u-field"><label for="u-co">Opening balance owed</label>
+                <input id="u-co" name="card_opening" inputmode="decimal" placeholder="430.00" required></div>
+              <div class="u-field"><label for="u-cc">Closing balance owed</label>
+                <input id="u-cc" name="card_closing" inputmode="decimal" placeholder="259.75" required></div>
+            </div>
+            <div class="u-field"><label for="u-l4">Card last 4 digits (helps match the payment)</label>
+              <input id="u-l4" name="card_last4" inputmode="numeric" maxlength="4" placeholder="1234"></div>
+          </div>
+        </div>
+        <div class="u-actions">
+          <button type="submit" class="cta" id="upload-go">Upload &amp; close ${I.arrow}</button>
+          <span class="u-hint">Nothing leaves this machine — the close runs locally.</span>
+        </div>
+      </form>
+    </div>`}
+  </section>`;
+}
+
+function viewQuestion(q){
+  const opts = q.options.map(o =>
+    `<button class="opt${o.suggested?" suggest":""}" data-q="${esc(q.id)}" data-code="${esc(o.code)}">
+       ${o.suggested ? `<span class="tag">Suggested</span>` : ""}${esc(o.name)}
+     </button>`).join("");
+  const more = `<select class="more" data-q="${esc(q.id)}" aria-label="More categories">
+      <option value="">More…</option>
+      ${q.all_accounts.map(a=>`<option value="${esc(a.code)}">${esc(a.name)}</option>`).join("")}
+    </select>`;
+  return `<div class="card q" id="q-${esc(q.id)}"><div class="q-in">
+    <div class="q-top">
+      <div>
+        <div class="q-desc">${esc(q.descriptor)}</div>
+        <div class="q-meta">${esc(q.date)} · money ${q.direction === "out" ? "out" : "in"}</div>
+        <div class="q-why">${I.help}<span>${esc(q.why)}</span></div>
+      </div>
+      <div class="q-amt money ${q.direction === "in" ? "in" : ""}">${esc(q.amount)}</div>
+    </div>
+    <div class="opts">${opts}${more}</div>
+  </div></div>`;
+}
+
+function viewReview(){
+  const st = S.stats;
+  const stats = `<section class="stats">
+    ${statCard(st.transactions, "Transactions")}
+    ${statCard(st.transfers, "Transfer caught", I.swap, true)}
+    ${statCard(st.auto_booked, "Auto-booked", I.spark)}
+    ${statCard(st.qbo_posted, "In QuickBooks", I.qb)}
+  </section>`;
+
+  const queue = `<section>
+    <div class="sec-h"><h2>Needs you</h2>${S.questions.length
+      ? `<span class="count">${S.questions.length}</span><span class="hint">one click each — clydebooks remembers your answer</span>`
+      : ""}</div>
+    ${S.questions.length
+      ? S.questions.map(viewQuestion).join("")
+      : `<div class="empty">${I.check} Nothing left — every transaction is categorized.</div>`}
+  </section>`;
+
+  const rec = `<section>
+    <div class="sec-h"><h2>Reconciliation</h2><span class="hint">the books must match the statements</span></div>
+    <div class="card">${S.reconciliation.map(r => `
+      <div class="rec-row">
+        <span class="rec-ic">${r.kind === "bank" ? I.bank : I.cardI}</span>
+        <span><div class="rec-name">${esc(r.name)}</div>
+        <div class="rec-sub">Statement ending ${esc(r.statement_ending)}</div></span>
+        ${r.reconciled
+          ? `<span class="pill ok">${I.check} Ties</span>`
+          : `<span class="pill wait">Pending · off by <span class="money">&nbsp;${esc(r.residual)}</span></span>`}
+      </div>`).join("")}</div>
+  </section>`;
+
+  const p = S.pnl;
+  const rows = g => g.map(l => `<tr><td>${esc(l.name)}</td><td class="amt money">${esc(l.amount)}</td></tr>`).join("");
+  const pnl = `<section>
+    <div class="sec-h"><h2>Profit &amp; Loss</h2><span class="hint">so far — updates as you answer</span></div>
+    <div class="card pnl"><table>
+      <tr class="grp"><td colspan="2">Revenue</td></tr>
+      ${p.revenue.length ? rows(p.revenue) : `<tr><td style="color:var(--faint)">None yet</td><td class="amt money">$0.00</td></tr>`}
+      <tr class="grp"><td colspan="2">Expenses</td></tr>
+      ${p.expenses.length ? rows(p.expenses) : `<tr><td style="color:var(--faint)">None yet</td><td class="amt money">$0.00</td></tr>`}
+      <tr class="net"><td>Net income</td><td class="amt money ${p.net_positive ? "pos" : "neg"}">${esc(p.net_income)}</td></tr>
+    </table></div>
+  </section>`;
+
+  const fin = `<section><div class="card fin">
+    <span class="fin-ic">${I.lock}</span>
+    <span><div class="fin-t">Sign off &amp; lock ${esc(S.period_label)}</div>
+    <div class="fin-s">${S.can_finalize
+      ? "Everything ties. Locking posts the close and ends the month."
+      : "Unlocks when every question is answered and both accounts tie."}</div></span>
+    ${S.can_finalize
+      ? `<button class="cta" id="finalize">${I.lock} Sign off</button>`
+      : `<span class="why-not">${esc(S.finalize_reason)}</span>`}
+  </div></section>`;
+
+  return stats + queue + rec + pnl + fin;
+}
+
+function viewLocked(){
+  const st = S.stats;
+  return `<section><div class="card done">
+    <div class="done-ic">${I.bigcheck}</div>
+    <h2>${esc(S.period_label)} is closed.</h2>
+    <p>${st.transactions} transactions booked, the card payment handled as a transfer, both accounts reconciled${S.mode === "live" ? ", entries posted to QuickBooks" : ""}. Every entry carries a who/why/how-sure audit record.</p>
+    ${S.mode === "live" ? `<a class="ghost" href="https://app.sandbox.qbo.intuit.com" target="_blank" rel="noopener" style="margin-right:10px">${I.qb} See it in QuickBooks ${I.arrow}</a>` : ""}
+    <button class="ghost" id="again">Run another close ${I.arrow}</button>
+  </div></section>`;
+}
+
+function viewBlocked(){
+  return `<section><div class="card fin blocked">
+    <span class="fin-ic">${I.shield}</span>
+    <span><div class="fin-t">Stopped before double-counting</div>
+    <div class="fin-s">QuickBooks already holds transactions for this account and period that clydebooks didn't write. Nothing was posted — resolve the overlap (turn off the bank feed / pick a clean period) and run again.</div></span>
+  </div></section>`;
+}
+
+function render(){
+  header();
+  const app = $("#app");
+  app.innerHTML = S.phase === "ready" ? viewReady()
+    : S.phase === "blocked" ? viewBlocked()
+    : S.phase === "locked" ? viewLocked()
+    : viewReview();
+  bind();
+}
+
+function busy(btn, on){
+  if(!btn) return;
+  if(on){ btn.dataset.html = btn.innerHTML; btn.innerHTML = `<span class="spin"></span>`; btn.disabled = true; }
+  else if(btn.dataset.html){ btn.innerHTML = btn.dataset.html; btn.disabled = false; }
+}
+
+async function answer(qid, code, btn){
+  if(!approver()){ toast("Add your name in the top right first — a person approves, not the agent."); approverEl.focus(); return; }
+  busy(btn, true);
+  try{
+    const next = await api("/api/answer", {review_id: qid, account_code: code, approver: approver()});
+    const cardEl = $("#q-" + CSS.escape(qid));
+    if(cardEl){ cardEl.classList.add("leaving"); await new Promise(r => setTimeout(r, 200)); }
+    S = next; render();
+  }catch(e){ busy(btn, false); toast(e.message); }
+}
+
+function bind(){
+  const run = $("#run");
+  if(run) run.addEventListener("click", async () => {
+    busy(run, true);
+    try{ S = await api("/api/close"); render(); }
+    catch(e){ busy(run, false); toast(e.message); }
+  });
+  document.querySelectorAll(".opt").forEach(b =>
+    b.addEventListener("click", () => answer(b.dataset.q, b.dataset.code, b)));
+  document.querySelectorAll(".more").forEach(sel =>
+    sel.addEventListener("change", () => { if(sel.value) answer(sel.dataset.q, sel.value, null); }));
+  const fin = $("#finalize");
+  if(fin) fin.addEventListener("click", async () => {
+    if(!approver()){ toast("Add your name in the top right to sign off."); approverEl.focus(); return; }
+    busy(fin, true);
+    try{ S = await api("/api/finalize", {approver: approver()}); render(); }
+    catch(e){ busy(fin, false); toast(e.message); }
+  });
+  const again = $("#again");
+  if(again) again.addEventListener("click", async () => {
+    busy(again, true);
+    try{ S = await api("/api/close"); render(); }
+    catch(e){ busy(again, false); toast(e.message); }
+  });
+  const uf = $("#upload-form");
+  if(uf) uf.addEventListener("submit", async ev => {
+    ev.preventDefault();
+    const go = $("#upload-go");
+    busy(go, true);
+    try{
+      const r = await fetch("/api/upload", {method:"POST", body:new FormData(uf)});
+      const data = await r.json().catch(() => ({}));
+      if(!r.ok) throw new Error(data.detail || "Upload failed.");
+      S = data; render();
+    }catch(e){ busy(go, false); toast(e.message); }
+  });
+}
+
+render();
+</script>
+
+<script>
+(function(){
+  const D = {"ready":{"mode":"demo","period":"2026-01","period_label":"January 2026","phase":"ready","stats":null,"questions":[],"reconciliation":[],"reconciled":false,"pnl":null,"can_finalize":false,"finalize_reason":"","locked":false,"static_demo":true},"post":{"mode":"demo","period":"2026-01","period_label":"January 2026","phase":"review","stats":{"transactions":6,"transfers":1,"auto_booked":2,"qbo_posted":2},"questions":[{"id":"rv-0002","descriptor":"GSUITE SUBSCRIPTION","date":"2026-01-05","direction":"out","amount":"-$12.00","why":"model proposal, confidence 0.96 \u2014 one-click approval","options":[{"code":"6100","name":"Software and SaaS","suggested":true},{"code":"6000","name":"Advertising","suggested":false},{"code":"6400","name":"Office Supplies","suggested":false},{"code":"6500","name":"Bank Fees","suggested":false},{"code":"1200","name":"Inventory","suggested":false}],"all_accounts":[{"code":"1000","name":"Cash - Checking"},{"code":"1010","name":"Cash - Savings"},{"code":"1050","name":"Shopify Clearing / Undeposited Funds"},{"code":"1100","name":"Accounts Receivable"},{"code":"1500","name":"Equipment"},{"code":"2000","name":"Accounts Payable"},{"code":"2100","name":"Sales Tax Payable"},{"code":"2200","name":"Credit Card Payable"},{"code":"3000","name":"Owner's Equity"},{"code":"3100","name":"Owner's Draw"},{"code":"3900","name":"Retained Earnings"},{"code":"4000","name":"Sales Revenue"},{"code":"4100","name":"Shipping Income"},{"code":"4900","name":"Refunds and Returns (contra-revenue)"},{"code":"5000","name":"Cost of Goods Sold"},{"code":"6200","name":"Merchant and Processing Fees"},{"code":"6300","name":"Shipping and Postage"},{"code":"6900","name":"Uncategorized (clearing)"}]},{"id":"rv-0004","descriptor":"DEPOSIT FROM CUSTOMER","date":"2026-01-15","direction":"in","amount":"$1,000.00","why":"low composite confidence 0.30 < 0.70","options":[{"code":"4000","name":"Sales Revenue","suggested":false},{"code":"4100","name":"Shipping Income","suggested":false},{"code":"4900","name":"Refunds and Returns (contra-revenue)","suggested":false},{"code":"3000","name":"Owner's Equity","suggested":false},{"code":"6900","name":"Uncategorized (clearing)","suggested":false}],"all_accounts":[{"code":"1000","name":"Cash - Checking"},{"code":"1010","name":"Cash - Savings"},{"code":"1050","name":"Shopify Clearing / Undeposited Funds"},{"code":"1100","name":"Accounts Receivable"},{"code":"1200","name":"Inventory"},{"code":"1500","name":"Equipment"},{"code":"2000","name":"Accounts Payable"},{"code":"2100","name":"Sales Tax Payable"},{"code":"2200","name":"Credit Card Payable"},{"code":"3100","name":"Owner's Draw"},{"code":"3900","name":"Retained Earnings"},{"code":"5000","name":"Cost of Goods Sold"},{"code":"6000","name":"Advertising"},{"code":"6100","name":"Software and SaaS"},{"code":"6200","name":"Merchant and Processing Fees"},{"code":"6300","name":"Shipping and Postage"},{"code":"6400","name":"Office Supplies"},{"code":"6500","name":"Bank Fees"}]},{"id":"rv-0005","descriptor":"BEST BUY","date":"2026-01-06","direction":"out","amount":"-$43.00","why":"low composite confidence 0.50 < 0.70","options":[{"code":"1500","name":"Equipment","suggested":true},{"code":"6100","name":"Software and SaaS","suggested":false},{"code":"6000","name":"Advertising","suggested":false},{"code":"6400","name":"Office Supplies","suggested":false},{"code":"6500","name":"Bank Fees","suggested":false}],"all_accounts":[{"code":"1000","name":"Cash - Checking"},{"code":"1010","name":"Cash - Savings"},{"code":"1050","name":"Shopify Clearing / Undeposited Funds"},{"code":"1100","name":"Accounts Receivable"},{"code":"1200","name":"Inventory"},{"code":"2000","name":"Accounts Payable"},{"code":"2100","name":"Sales Tax Payable"},{"code":"2200","name":"Credit Card Payable"},{"code":"3000","name":"Owner's Equity"},{"code":"3100","name":"Owner's Draw"},{"code":"3900","name":"Retained Earnings"},{"code":"4000","name":"Sales Revenue"},{"code":"4100","name":"Shipping Income"},{"code":"4900","name":"Refunds and Returns (contra-revenue)"},{"code":"5000","name":"Cost of Goods Sold"},{"code":"6200","name":"Merchant and Processing Fees"},{"code":"6300","name":"Shipping and Postage"},{"code":"6900","name":"Uncategorized (clearing)"}]}],"reconciliation":[{"code":"1000","name":"Cash - Checking","kind":"bank","reconciled":false,"residual":"$988.00","statement_ending":"$1,273.00"},{"code":"2200","name":"Credit Card Payable","kind":"card","reconciled":false,"residual":"$43.00","statement_ending":"$43.00"}],"reconciled":false,"pnl":{"revenue":[],"expenses":[{"name":"Bank Fees","amount":"$15.00"}],"total_revenue":"$0.00","total_expenses":"$15.00","net_income":"-$15.00","net_positive":false},"can_finalize":false,"finalize_reason":"3 questions left","locked":false,"static_demo":true},"qmeta":{"rv-0002":{"cents":-1200,"source":"1000"},"rv-0004":{"cents":100000,"source":"1000"},"rv-0005":{"cents":-4300,"source":"2200"}},"chartType":{"1000":"asset","1010":"asset","1050":"asset","1100":"asset","1200":"asset","1500":"asset","2000":"liability","2100":"liability","2200":"liability","3000":"equity","3100":"equity","3900":"equity","4000":"income","4100":"income","4900":"income","5000":"cogs","6000":"expense","6100":"expense","6200":"expense","6300":"expense","6400":"expense","6500":"expense","6900":"expense"},"chartOrder":[{"code":"1000","name":"Cash - Checking"},{"code":"1010","name":"Cash - Savings"},{"code":"1050","name":"Shopify Clearing / Undeposited Funds"},{"code":"1100","name":"Accounts Receivable"},{"code":"1200","name":"Inventory"},{"code":"1500","name":"Equipment"},{"code":"2000","name":"Accounts Payable"},{"code":"2100","name":"Sales Tax Payable"},{"code":"2200","name":"Credit Card Payable"},{"code":"3000","name":"Owner's Equity"},{"code":"3100","name":"Owner's Draw"},{"code":"3900","name":"Retained Earnings"},{"code":"4000","name":"Sales Revenue"},{"code":"4100","name":"Shipping Income"},{"code":"4900","name":"Refunds and Returns (contra-revenue)"},{"code":"5000","name":"Cost of Goods Sold"},{"code":"6000","name":"Advertising"},{"code":"6100","name":"Software and SaaS"},{"code":"6200","name":"Merchant and Processing Fees"},{"code":"6300","name":"Shipping and Postage"},{"code":"6400","name":"Office Supplies"},{"code":"6500","name":"Bank Fees"},{"code":"6900","name":"Uncategorized (clearing)"}],"initPnl":{"6500":1500},"orient":{"1000":1,"2200":-1}};
+  let answered = [];                                   // {source, cents, code}
+  let open = D.post.questions.map(q => q.id);
+  let locked = false, started = false;
+
+  const fmt = c => { const s = c<0?"-":""; const a = Math.abs(Math.round(c));
+    return s+"$"+Math.floor(a/100).toLocaleString("en-US")+"."+String(a%100).padStart(2,"0"); };
+
+  function pnlState(){
+    const nat = Object.assign({}, D.initPnl);          // code -> natural cents
+    for(const a of answered){
+      const t = D.chartType[a.code];
+      if(t === "income") nat[a.code] = (nat[a.code]||0) + a.cents;
+      else if(t === "expense" || t === "cogs") nat[a.code] = (nat[a.code]||0) - a.cents;
+    }
+    const lines = t => D.chartOrder.filter(c => D.chartType[c.code] === t && (nat[c.code]||0) !== 0)
+      .map(c => ({name: c.name, amount: fmt(nat[c.code])}));
+    const sum = t => D.chartOrder.filter(c => D.chartType[c.code] === t)
+      .reduce((s,c) => s + (nat[c.code]||0), 0);
+    const rev = sum("income"), cogs = sum("cogs"), exp = sum("expense"), net = rev - cogs - exp;
+    return {revenue: lines("income"), expenses: lines("expense"), total_revenue: fmt(rev),
+            total_expenses: fmt(exp), net_income: fmt(net), net_positive: net >= 0};
+  }
+  function reconState(){
+    return D.post.reconciliation.map(r => {
+      const resid = D.orient[r.code] * D.post.questions
+        .filter(q => open.includes(q.id) && D.qmeta[q.id].source === r.code)
+        .reduce((s,q) => s + D.qmeta[q.id].cents, 0);
+      return Object.assign({}, r, {reconciled: resid === 0, residual: fmt(resid)});
+    });
+  }
+  function state(){
+    const qs = D.post.questions.filter(q => open.includes(q.id));
+    const recon = reconState();
+    const tied = recon.every(r => r.reconciled);
+    const can = !locked && qs.length === 0 && tied;
+    let reason = "";
+    if(!locked && !can) reason = qs.length
+      ? qs.length + " question" + (qs.length !== 1 ? "s" : "") + " left"
+      : "waiting on reconciliation";
+    return Object.assign({}, D.post, {
+      phase: locked ? "locked" : "review",
+      questions: qs, reconciliation: recon, reconciled: tied,
+      pnl: pnlState(), can_finalize: can, finalize_reason: reason, locked: locked,
+    });
+  }
+  window.__DEMO_API__ = async function(path, body){
+    body = body || {};
+    if(path === "/api/close"){
+      if(locked){ answered = []; open = D.post.questions.map(q => q.id); locked = false; }
+      started = true; return state();
+    }
+    if(!started) return D.ready;
+    if(path === "/api/answer"){
+      const ap = (body.approver||"").trim();
+      if(!ap) throw new Error("Add your name in the top right — a named human approves, not the agent.");
+      if(ap === "clydebooks-agent") throw new Error("maker != checker: the preparing agent cannot also approve the entry");
+      if(open.includes(body.review_id)){
+        open = open.filter(id => id !== body.review_id);
+        const m = D.qmeta[body.review_id];
+        answered.push({source: m.source, cents: m.cents, code: body.account_code});
+      }
+      return state();
+    }
+    if(path === "/api/finalize"){
+      const ap = (body.approver||"").trim();
+      if(!ap) throw new Error("Add your name in the top right to sign off.");
+      if(ap === "clydebooks-agent") throw new Error("month-close requires a named human approver (maker != checker)");
+      const s = state();
+      if(!s.can_finalize) throw new Error("cannot close: " + (s.finalize_reason || "not ready"));
+      locked = true; return state();
+    }
+    return state();
+  };
+})();
+</script>
+
+</body>
+</html>
